@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tadiavo — on trouve, on achète, on livre à Antananarivo</title>
+    <meta
+      name="description"
+      content="Dites à Tadiavo ce que vous cherchez : un Chasseur trouve l'article, vous propose un prix ferme, l'achète et vous le livre avec la facture du magasin. Antananarivo."
+    />
+    <meta name="theme-color" content="#007a87" />
+    <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <meta property="og:title" content="Tadiavo" />
+    <meta property="og:description" content="Dites-nous ce que vous cherchez, on s'occupe du reste." />
+    <meta property="og:image" content="img/icone-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#">
+        <img src="img/icone.svg" alt="" width="36" height="36" />
+        <span>Tadiavo</span>
+      </a>
+      <nav class="top__nav">
+        <a href="#fiasana" data-t="navHow">Comment ça marche</a>
+        <a href="#hametraka" data-t="navInstall">Installer</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Langue / Fiteny">
+        <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+        <button type="button" data-lang="mg" aria-pressed="false">Malagasy</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__text">
+          <p class="kicker" data-t="kicker">Antananarivo</p>
+          <h1 data-t="heroTitle">Dites-nous ce que vous cherchez, on s'occupe du reste</h1>
+          <p class="lead" data-t="heroText">
+            Publiez ce que vous cherchez. Un Chasseur Tadiavo trouve l'article, vous propose un prix ferme, l'achète
+            et vous le livre avec la facture du magasin.
+          </p>
+          <div class="actions">
+            <a class="btn btn--primary" href="https://github.com/ckandrinirina/tadiavo-releases/releases/latest/download/tadiavo.apk">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-t="ctaAndroid">Télécharger pour Android</span>
+            </a>
+            <a class="btn btn--secondary" href="https://tadiavo.tadiavo.workers.dev">
+              <span data-t="ctaWeb">Ouvrir l'application</span>
+            </a>
+          </div>
+          <p class="note" data-t="heroNote">Sur iPhone : ouvrez l'application dans Safari, puis « Sur l'écran d'accueil ».</p>
+        </div>
+
+        <div class="phone" aria-hidden="true">
+          <div class="phone__screen">
+            <div class="phone__bar"><img src="img/icone.svg" alt="" width="22" height="22" /><span>Tadiavo</span></div>
+            <div class="card card--status">
+              <span class="pill pill--now" data-t="mockStatus">Proposition reçue</span>
+              <strong data-t="mockItem">Chaussures de sport, pointure 42</strong>
+              <span class="price">85 000 Ar</span>
+            </div>
+            <ol class="track">
+              <li class="done" data-t="mockStep1">Demande publiée</li>
+              <li class="done" data-t="mockStep2">Article trouvé</li>
+              <li class="now" data-t="mockStep3">Prix ferme proposé</li>
+              <li data-t="mockStep4">Livraison avec facture</li>
+            </ol>
+            <span class="btn btn--primary btn--block" data-t="mockAccept">Accepter</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="fiasana" class="section">
+        <h2 data-t="howTitle">Comment ça marche</h2>
+        <ol class="steps">
+          <li>
+            <span class="steps__n">1</span>
+            <h3 data-t="s1Title">Publiez votre besoin</h3>
+            <p data-t="s1Text">Décrivez l'article et choisissez votre zone de livraison.</p>
+          </li>
+          <li>
+            <span class="steps__n">2</span>
+            <h3 data-t="s2Title">Recevez un prix ferme</h3>
+            <p data-t="s2Text">Un Chasseur trouve l'article et vous envoie son prix. Vous acceptez ou refusez.</p>
+          </li>
+          <li>
+            <span class="steps__n">3</span>
+            <h3 data-t="s3Title">Versez l'acompte</h3>
+            <p data-t="s3Text">Par MVola, Orange Money ou Airtel Money. L'équipe le confirme, puis le Chasseur achète.</p>
+          </li>
+          <li>
+            <span class="steps__n">4</span>
+            <h3 data-t="s4Title">Recevez votre article</h3>
+            <p data-t="s4Text">Livré avec la facture originale du magasin : elle prouve le prix payé.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section section--soft">
+        <h2 data-t="whyTitle">Pourquoi Tadiavo</h2>
+        <div class="grid">
+          <article class="feature">
+            <h3 data-t="f1Title">Une réponse en quelques heures</h3>
+            <p data-t="f1Text">Article trouvé et prix ferme, sans attendre des jours sur les réseaux sociaux.</p>
+          </article>
+          <article class="feature">
+            <h3 data-t="f2Title">Vous restez anonyme</h3>
+            <p data-t="f2Text">Le vendeur ne sait pas qui est le client.</p>
+          </article>
+          <article class="feature">
+            <h3 data-t="f3Title">Votre numéro suffit</h3>
+            <p data-t="f3Text">Vous vous connectez avec votre numéro de téléphone, sans mot de passe.</p>
+          </article>
+          <article class="feature">
+            <h3 data-t="f4Title">Suivi à chaque étape</h3>
+            <p data-t="f4Text">Chaque étape s'affiche dans l'application, avec une alerte sur votre téléphone.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="hametraka" class="section">
+        <h2 data-t="installTitle">Installer Tadiavo</h2>
+        <div class="install">
+          <div class="install__col">
+            <h3 data-t="androidTitle">Sur Android</h3>
+            <p data-t="androidText">Téléchargez le fichier, puis ouvrez-le. Vous ne le faites qu'une fois.</p>
+            <a class="btn btn--primary" href="https://github.com/ckandrinirina/tadiavo-releases/releases/latest/download/tadiavo.apk" data-t="ctaAndroid">Télécharger pour Android</a>
+            <div class="banner">
+              <strong data-t="warnTitle">Android affichera un avertissement</strong>
+              <span data-t="warnText">C'est normal : Tadiavo n'est pas encore sur le Play Store.</span>
+            </div>
+            <ol class="list">
+              <li data-t="a1">Ouvrez le fichier téléchargé</li>
+              <li data-t="a2">Autorisez l'installation si Android le demande</li>
+              <li data-t="a3">Touchez Installer, puis « Installer quand même » si un avertissement s'affiche</li>
+              <li data-t="a4">Ouvrez Tadiavo et connectez-vous avec votre numéro</li>
+            </ol>
+          </div>
+          <div class="install__col">
+            <h3 data-t="iphoneTitle">Sur iPhone</h3>
+            <p data-t="iphoneText">Ouvrez l'application dans Safari : il n'y a rien à télécharger.</p>
+            <a class="btn btn--secondary" href="https://tadiavo.tadiavo.workers.dev" data-t="ctaWeb">Ouvrir l'application</a>
+            <ol class="list">
+              <li data-t="i1">Touchez Partager, en bas de Safari</li>
+              <li data-t="i2">Choisissez « Sur l'écran d'accueil »</li>
+              <li data-t="i3">Ouvrez Tadiavo depuis l'icône, puis activez les alertes</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>© 2026 Tadiavo · Antananarivo</span>
+      <a href="https://github.com/ckandrinirina/tadiavo-releases/releases" data-t="allVersions">Toutes les versions</a>
+    </footer>
+
+    <script src="site.js"></script>
+  </body>
+</html>

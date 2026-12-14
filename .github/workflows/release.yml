@@ -1,0 +1,122 @@
+name: release
+
+# Builds the signed Android APK of one tag of the private source repo and publishes it as the
+# release of the same tag in this repo. Started by hand: Actions > release > Run workflow.
+# The site's « Télécharger » button and this repo's page link to releases/latest/download/tadiavo.apk.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the source repo to build, as vX.Y.Z
+        required: true
+        type: string
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check the tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The tag must look like vX.Y.Z, got: $TAG" >&2
+            exit 1
+          fi
+
+      # github.token reaches only this repo: the source repo needs the read-only SOURCE_REPO_TOKEN.
+      - uses: actions/checkout@v7
+        with:
+          repository: ckandrinirina/ck-iraka
+          ref: ${{ inputs.tag }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          # The token is for this fetch only: keep it out of .git/config, out of reach of install and build scripts.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+
+      # AGP 9.4 runs on JDK 17 or later; the app compiles to Java 21.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install
+        working-directory: source
+        run: npm ci
+
+      # The VITE_* values are public (they end up in the app); they are repo variables, not secrets.
+      - name: Site settings and Firebase file
+        working-directory: source
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_FIREBASE_CONFIG: ${{ vars.VITE_FIREBASE_CONFIG }}
+          VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -z "$VITE_API_URL" ] || [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "VITE_API_URL (variable) and GOOGLE_SERVICES_JSON_BASE64 (secret) are required" >&2
+            exit 1
+          fi
+          {
+            echo "VITE_API_URL=$VITE_API_URL"
+            echo "VITE_FIREBASE_CONFIG=$VITE_FIREBASE_CONFIG"
+            echo "VITE_FIREBASE_VAPID_KEY=$VITE_FIREBASE_VAPID_KEY"
+          } > .env
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+          # An old APK in public/ would be packed inside the new one.
+          rm -f public/*.apk
+
+      # Builds the site, copies it into the Android project and assembles the unsigned release APK.
+      - name: Build the APK
+        working-directory: source
+        run: npm run android
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/tadiavo.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          unsigned=$(ls source/android/app/build/outputs/apk/release/*-unsigned.apk | head -1)
+          # zipalign first: any change after signing would break the signature.
+          "$tools/zipalign" -p -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "${KEY_ALIAS:-tadiavo}" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out tadiavo.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --print-certs tadiavo.apk | head -3
+          rm -f "$keystore"
+
+      - name: Notes from the changelog
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '$1 == "##" { on = ($2 == v); next } on' source/CHANGELOG.md > release-notes.md 2>/dev/null || true
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "Tadiavo $version" > release-notes.md
+          fi
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Tadiavo ${{ inputs.tag }}
+          body_path: release-notes.md
+          files: tadiavo.apk
+          fail_on_unmatched_files: true
+          make_latest: true
