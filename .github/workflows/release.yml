@@ -27,6 +27,21 @@ jobs:
             exit 1
           fi
 
+      # Says what is wrong with SOURCE_REPO_TOKEN before the checkout fails with a vague git error.
+      - name: Check the source token
+        env:
+          TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "SOURCE_REPO_TOKEN is empty or missing" >&2; exit 1; fi
+          depot=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/ckandrinirina/ck-iraka)
+          contenu=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/ckandrinirina/ck-iraka/contents/package.json)
+          echo "repository: $depot · contents: $contenu"
+          case "$depot" in
+            401) echo "The token is invalid or expired: create a new one" >&2; exit 1 ;;
+            404) echo "The token cannot see ckandrinirina/ck-iraka: add it under Repository access" >&2; exit 1 ;;
+          esac
+          if [ "$contenu" != 200 ]; then echo "The token sees the repo but cannot read its files: set Contents to Read-only" >&2; exit 1; fi
+
       # github.token reaches only this repo: the source repo needs the read-only SOURCE_REPO_TOKEN.
       - uses: actions/checkout@v7
         with:
